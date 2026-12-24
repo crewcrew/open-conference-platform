@@ -32,3 +32,15 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## QR Code Generator for JavaScript
+
+ocp/firo/static/firo/vendor/qrcode.js, Copyright (c) 2009 Kazuhiko Arase, http://www.d-project.com/. Released under the MIT license; the terms are the same as those reproduced above.
+
+## jsQR
+
+ocp/firo/static/firo/vendor/jsqr.js, version 1.4.0, https://github.com/cozmo/jsQR. Released under the Apache License 2.0. The full licence is in ocp/firo/static/firo/vendor/jsqr.LICENSE.txt.
+
+## MiniRacer
+
+An installed dependency (requirements.txt), used to run Firo's rules on the server. ISC license, https://github.com/bpcreech/PyMiniRacer. It includes V8, which has a BSD-style license.

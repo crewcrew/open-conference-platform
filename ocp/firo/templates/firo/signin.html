@@ -1,0 +1,5 @@
+{% extends "firo/plain.html" %}
+{% block body %}{% if row %}<header class="head"><div><h1>{% if row.purpose == "email" %}Confirm your new address{% else %}Sign in{% endif %}</h1><p>{{ row.email }}</p></div></header>
+<form method="post">{% csrf_token %}<p><button class="btn main">Continue to {{ season.name }}</button></p></form>
+{% else %}<header class="head"><div><h1>This link has run out</h1><p>{{ error|default:"Each link works once, for 20 minutes." }}</p></div></header>
+<p><a class="btn main" href="{% url 'firo:app' season.slug %}#signin">Get a new one</a></p>{% endif %}{% endblock %}

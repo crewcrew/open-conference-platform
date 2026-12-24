@@ -1,0 +1,4 @@
+{% extends "firo/plain.html" %}
+{% block body %}<header class="head"><div><h1>Test card page</h1><p>No real money moves here. This stands in for the card page until a payment service is set up.</p></div></header>
+<div class="testpay"><b>{{ order.event }}, booking {{ order.no }}</b><p>NZD {{ total }}</p>
+{% if open %}<form method="post" class="row">{% csrf_token %}<button class="btn main" name="result" value="pay">Pay NZD {{ total }}</button><button class="btn" name="result" value="no">Pretend the card is declined</button></form>{% else %}<p>This page has closed.</p>{% endif %}</div>{% endblock %}

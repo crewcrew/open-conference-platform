@@ -12,7 +12,7 @@ Use sibling domains, for example `app.example.com` for Lovable and `api.example.
 
 Optional Railway service configurations are described in [the Railway guide](railway.md). Choose your own host; no hosting account is required to explore the Lovable demo.
 
-Choose a Linux VM or container service that supports a long-running web process, a worker and PostgreSQL. The 52 backend tests pass on SQLite and an isolated PostgreSQL instance. Gunicorn startup, static serving, and database-failure readiness have been smoke-tested. Docker is not installed in the development environment, so the image/Compose stack must still be built and smoke-tested on the deployment host before launch.
+Choose a Linux VM or container service that supports a long-running web process, a worker and PostgreSQL. The backend tests pass on SQLite and an isolated PostgreSQL instance. Gunicorn startup, static serving, and database-failure readiness have been smoke-tested. Docker is not installed in the development environment, so the image/Compose stack must still be built and smoke-tested on the deployment host before launch.
 
 1. Copy `deploy/production.env.example` to `.env.production` and fill in the values. Generate a secret with `python -c 'import secrets; print(secrets.token_urlsafe(64))'`. Set the same database password in `POSTGRES_PASSWORD` and the URL (URL-encode it in the URL if needed). For managed PostgreSQL, use its connection string, including `?sslmode=require` or stricter certificate verification as required by the provider.
 2. Build the image and start PostgreSQL:
@@ -52,7 +52,7 @@ Read-only API contract: `docs/api.md`. Checkout, refunds, invitations, attendee 
 
 Run backend tests on PostgreSQL (CI includes this target), then verify from the real frontend domain: login/logout, tenant isolation, volunteer restrictions, event listing, schedule, attendee search, pagination, checkout navigation and management links. Verify Safari and a browser that blocks third-party cookies.
 
-Use a separate Stripe test configuration to exercise successful and failed checkout, duplicate webhooks, an expired hold and refunds before switching to live keys. Register the webhook at `/payments/webhook/stripe/` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, and `refund.updated`. Confirm signatures and real email delivery from the verified sender. Never seed demo accounts in production.
+Use a separate Stripe test configuration to exercise successful and failed checkout, duplicate webhooks, an expired hold and refunds before switching to live keys. Register the webhook at `/payments/webhook/stripe/` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `refund.updated`, and `refund.failed`. Confirm signatures and real email delivery from the verified sender. Never seed demo accounts in production.
 
 Monitor HTTPS availability, 5xx errors, database connections, disk space, failed email deliveries, refund failures and outbox worker health. Configure encrypted database backups outside the host and test a restore. For Compose PostgreSQL, stream `pg_dump` to protected backup storage; do not commit backup files. Pin production images by digest in your deployment system after validation.
 

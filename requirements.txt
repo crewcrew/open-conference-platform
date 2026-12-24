@@ -1,6 +1,7 @@
 asgiref==3.12.1
 Django==5.2.18
 gunicorn==23.0.0
+mini-racer==0.14.1
 packaging==26.3
 psycopg==3.3.6
 psycopg-binary==3.3.6

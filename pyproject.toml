@@ -8,6 +8,7 @@ authors = [{name = "Rahul Singh"}]
 requires-python = ">=3.10"
 dependencies = [
     "Django>=5.2,<5.3",
+    "mini-racer>=0.14,<0.15",
     "segno>=1.6,<2",
     "whitenoise>=6.9,<7",
 ]

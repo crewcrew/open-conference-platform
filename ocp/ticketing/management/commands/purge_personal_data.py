@@ -8,6 +8,7 @@ from ocp.accounts import audit
 from ocp.checkin.models import CheckInEvent
 from ocp.comms.models import Delivery
 from ocp.events.models import Event
+from ocp.firo.worker import tidy
 from ocp.ticketing.models import Attendee, Order
 
 
@@ -41,4 +42,6 @@ class Command(BaseCommand):
                 Delivery.objects.filter(event=event).update(to_email="removed@invalid", body="", subject="(removed)")
                 CheckInEvent.objects.filter(event=event).update(scanned_code="")
                 audit.record(event.organization, None, "data.purged", "Removed attendee personal data after the retention period.", event=event)
+        if not options["dry_run"]:
+            tidy()
         self.stdout.write("Done.")

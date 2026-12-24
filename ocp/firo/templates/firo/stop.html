@@ -1,0 +1,5 @@
+{% extends "firo/plain.html" %}
+{% block body %}{% if done %}<header class="head"><div><h1>You will not get our news any more</h1><p>You will still hear about bookings you make.</p></div></header>
+<p><a class="btn" href="{% url 'firo:app' season.slug %}">Go to {{ season.name }}</a></p>
+{% else %}<header class="head"><div><h1>Stop news from {{ season.name }}?</h1><p>You will still hear about bookings you make.</p></div></header>
+<form method="post">{% csrf_token %}<p><button class="btn main">Stop these emails</button></p></form>{% endif %}{% endblock %}

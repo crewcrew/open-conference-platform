@@ -35,6 +35,10 @@ class PaymentError(Exception):
     pass
 
 
+class PaymentUnreachable(PaymentError):
+    """No answer, so we cannot know whether it happened. Safe to repeat with the same reference."""
+
+
 @dataclass
 class CheckoutSession:
     url: str
@@ -46,6 +50,7 @@ class RefundResult:
     status: str  # "succeeded", "pending" or "failed"
     ref: str = ""
     error: str = ""
+    retryable: bool = False
 
 
 @dataclass
@@ -81,6 +86,9 @@ class PaymentProvider:
     def parse_webhook(self, request):
         raise NotImplementedError
 
+    def expire_checkout(self, ref):
+        """Close a payment page early, where the provider can."""
+
     def refund(self, order, amount, reference):
         raise NotImplementedError
 
@@ -107,7 +115,7 @@ class StripeProvider(PaymentProvider):
 
     Point a Stripe webhook at /payments/webhook/stripe/ with the events
     checkout.session.completed, checkout.session.async_payment_succeeded,
-    checkout.session.async_payment_failed, checkout.session.expired and refund.updated.
+    checkout.session.async_payment_failed, checkout.session.expired, refund.updated and refund.failed.
     """
 
     name = "stripe"
@@ -140,9 +148,11 @@ class StripeProvider(PaymentProvider):
                 message = json.loads(error.read()).get("error", {}).get("message", str(error))
             except ValueError:
                 message = str(error)
-            raise PaymentError(message) from error
-        except urllib.error.URLError as error:
-            raise PaymentError(f"Couldn't reach Stripe: {error.reason}") from error
+            # 409: the same request is still running. 429 and 5xx: Stripe asks us to try again.
+            kind = PaymentUnreachable if error.code in (409, 429) or error.code >= 500 else PaymentError
+            raise kind(message) from error
+        except (urllib.error.URLError, TimeoutError) as error:
+            raise PaymentUnreachable(f"Couldn't reach Stripe: {getattr(error, 'reason', error)}") from error
 
     def create_checkout(self, order, success_url, cancel_url):
         event = order.event
@@ -165,6 +175,9 @@ class StripeProvider(PaymentProvider):
             fields.append(("customer_email", order.purchaser_email))
         data = self._post("/checkout/sessions", fields, idempotency_key=f"checkout-{order.number}-{order.total}")
         return CheckoutSession(url=data["url"], ref=data["id"])
+
+    def expire_checkout(self, ref):
+        self._post(f"/checkout/sessions/{urllib.parse.quote(ref, safe='')}/expire", [], idempotency_key=f"expire-{ref}")
 
     def parse_webhook(self, request):
         payload = request.body
@@ -190,7 +203,7 @@ class StripeProvider(PaymentProvider):
             return [ProviderEvent(event_id=data["id"], kind="failed", payment_ref=obj["id"], payload=data)]
         if kind == "checkout.session.expired":
             return [ProviderEvent(event_id=data["id"], kind="expired", payment_ref=obj["id"], payload=data)]
-        if kind == "refund.updated":
+        if kind in ("refund.updated", "refund.failed"):
             status = obj.get("status")
             if status in ("succeeded", "failed", "canceled"):
                 outcome = "refund_succeeded" if status == "succeeded" else "refund_failed"
@@ -209,7 +222,7 @@ class StripeProvider(PaymentProvider):
         try:
             data = self._post("/refunds", fields, idempotency_key=f"refund-{reference}")
         except PaymentError as error:
-            return RefundResult(status="failed", error=str(error))
+            return RefundResult(status="failed", error=str(error), retryable=isinstance(error, PaymentUnreachable))
         status = {"succeeded": "succeeded", "failed": "failed", "canceled": "failed"}.get(data.get("status"), "pending")
         return RefundResult(status=status, ref=data.get("id", ""))
 
@@ -240,6 +253,8 @@ def get_provider(name=None):
 
 def process_provider_event(provider_name, event):
     """Apply one provider callback. Each provider event id is applied once."""
+    from ocp.firo.payments import handle_event
+
     from .checkout import confirm_paid, mark_failed
 
     stored, created = PaymentWebhook.objects.get_or_create(
@@ -248,7 +263,9 @@ def process_provider_event(provider_name, event):
     if not created and stored.processed_at:
         return
     try:
-        if event.kind == "paid":
+        if handle_event(provider_name, event):
+            pass  # it belonged to a Firo season
+        elif event.kind == "paid":
             order = Order.objects.get(payment_ref=event.payment_ref)
             confirm_paid(order.pk, provider=provider_name, payment_ref=event.payment_ref, amount=event.amount, payment_intent=event.payment_intent)
         elif event.kind in ("failed", "expired"):

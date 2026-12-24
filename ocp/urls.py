@@ -22,6 +22,7 @@ urlpatterns = [
     path("accounts/password/", auth_views.PasswordChangeView.as_view(success_url="/manage/"), name="password_change"),
     path("invite/<str:token>/", views_account.accept_invite, name="accept_invite"),
     path("manage/", include("ocp.organizer.urls")),
+    path("firo/", include("ocp.firo.urls")),
     path("checkin/", include("ocp.checkin.urls")),
     path("django-admin/", admin.site.urls),
 ]

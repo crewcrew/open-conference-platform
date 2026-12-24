@@ -72,6 +72,7 @@ INSTALLED_APPS = [
     "ocp.comms",
     "ocp.public",
     "ocp.organizer",
+    "ocp.firo",
 ]
 
 MIDDLEWARE = [

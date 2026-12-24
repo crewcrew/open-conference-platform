@@ -76,6 +76,10 @@ Run the tests:
 | Calendar | `.ics` download for each event. |
 | Data retention | `purge_personal_data` removes names, emails and answers once an event's retention period has passed. Totals are kept. |
 
+## Firo: a whole season of events
+
+[Firo](docs/firo.md) is an app inside this project for organizations that run events all year: a conference, paid workshops and free community meetups in one place. It adds waitlists, ticket transfers, invoices, bundles, speakers and instructor payouts, volunteer shifts, partner agreements, and a door list that works offline. It uses the same Stripe account settings, email settings and worker, and has its own pages under `/firo/`. People sign in with a code sent to their email address.
+
 Ten core acceptance scenarios have automated coverage in `tests/test_acceptance.py`.
 
 ## Not built yet
@@ -98,7 +102,7 @@ Planned features and current limitations:
 - The container collects and serves static assets with WhiteNoise and runs Gunicorn (`ocp.wsgi`). See the production runbook for the release migration and worker processes.
 - Run `manage.py process_outbox` every minute from cron. It sends scheduled emails and frees expired holds. Run `manage.py purge_personal_data` daily.
 - Set the email settings (`OCP_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` and `OCP_EMAIL_HOST…`).
-- For Stripe: set `OCP_PAYMENT_PROVIDER=stripe`, `OCP_STRIPE_SECRET_KEY` and `OCP_STRIPE_WEBHOOK_SECRET`. Point a webhook at `/payments/webhook/stripe/` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired` and `refund.updated`.
+- For Stripe: set `OCP_PAYMENT_PROVIDER=stripe`, `OCP_STRIPE_SECRET_KEY` and `OCP_STRIPE_WEBHOOK_SECRET`. Point a webhook at `/payments/webhook/stripe/` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `refund.updated` and `refund.failed`.
 - Back up the database. Everything else can be rebuilt from the code.
 - The scanner loads jsQR from cdn.jsdelivr.net on browsers without BarcodeDetector, such as iOS Safari. Fonts come from Google Fonts unless `OCP_GOOGLE_FONTS=0`. Self-host both if your privacy policy needs it.
 
@@ -112,6 +116,7 @@ ocp/events/     event setup, sessions, ticket types, questions, public event API
 ocp/ticketing/  orders, attendees, coupons, refunds, payment and inventory rules
 ocp/checkin/    scanner views, check-in rules and scanner JavaScript
 ocp/comms/      email services, messages, delivery records and email templates
+ocp/firo/       a year-round season of conferences, workshops and community events (docs/firo.md)
 ocp/reports/    dashboard, financial summaries, reports and history
 ocp/public/     attendee event, checkout, booking and ticket pages
 ocp/organizer/  shared organizer shell, permissions decorator, URL routing, demo seed

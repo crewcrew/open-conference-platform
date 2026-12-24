@@ -1,0 +1,27 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<title>{{ season.name }}</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{% if fonts %}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap">{% endif %}
+<link rel="stylesheet" href="{% static 'firo/styles.css' %}">
+</head>
+<body data-api="{% url 'firo:app' season.slug %}api/" data-season="{{ season.name }}" data-org="{{ season.organization.name }}" data-test="{{ test_money|yesno:'1,' }}" data-jsqr="{% static 'firo/vendor/jsqr.js' %}">
+<div id="app"><div class="boot"><h1>{{ season.name }}</h1><p>Opening the season…</p></div></div>
+<noscript><p class="note">This page needs JavaScript. Please turn it on, or contact {{ season.organization.name }}.</p></noscript>
+<button type="button" id="fresh" hidden>Someone made a change. Show the latest</button>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="ask"><form method="dialog"><p></p><div class="row"><button class="btn main" value="yes" data-yes>Yes</button><button class="btn" value="no">Go back</button></div></form></dialog>
+<script src="{% static 'firo/vendor/qrcode.js' %}"></script>
+<script src="{% static 'firo/engine.js' %}"></script>
+<script src="{% static 'firo/store-server.js' %}"></script>
+<script src="{% static 'firo/ui.js' %}"></script>
+<script src="{% static 'firo/pages-public.js' %}"></script>
+<script src="{% static 'firo/pages-mine.js' %}"></script>
+<script src="{% static 'firo/pages-day.js' %}"></script>
+<script src="{% static 'firo/pages-organise.js' %}"></script>
+<script src="{% static 'firo/pages-account.js' %}"></script>
+<script src="{% static 'firo/start.js' %}"></script>
+</body>
+</html>
